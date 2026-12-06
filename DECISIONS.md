@@ -140,3 +140,9 @@ The main design choices and the reasons for them, grouped by topic.
 - Migration `023_staff_branch.sql` adds `users.branch_id` (nullable, `ON DELETE SET NULL`). Admins choose the branch when they create or edit a receptionist, and a receptionist cannot be saved without one. Doctors and admins never carry a branch.
 - A receptionist with a branch sees only that branch's appointments and reports, gets 404 for appointments elsewhere, and can book or reschedule only onto slots of their branch. A receptionist with no branch (an account created before migration 023) keeps clinic-wide access until an admin assigns one.
 - Admins set the initial password when creating the account and can email a reset link later. Deleting a branch clears the link and the receptionist falls back to clinic-wide access until reassigned.
+
+## Receptionist limits
+
+- The admin can do everything. Every `/admin` route is admin only, and the admin passes every other role check as well.
+- A receptionist can look up patients, book, reschedule and cancel at their own branch, check patients in and mark no-shows, view the alert board (read only), link referrals, and view or download released reports of their own branch.
+- A receptionist cannot upload or edit reports, see drafts, see findings or impressions, resolve or flag alerts, mark a visit completed, or reach any admin route. Alert resolution is for doctors and admins.

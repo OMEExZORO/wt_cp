@@ -13,7 +13,7 @@ export const routes = [
     get('', controller.index, ['role:receptionist,doctor,admin']),
     get('/{id:uuid}/events', controller.events, ['role:receptionist,doctor,admin']),
     post('/{id:uuid}/acknowledge', controller.acknowledge, ['role:patient,referrer', 'throttle:alert-ack,30,10']),
-    patch('/{id:uuid}/resolve', controller.resolve, ['role:receptionist,admin']),
+    patch('/{id:uuid}/resolve', controller.resolve, ['role:doctor,admin']),
   ]),
 ]
 

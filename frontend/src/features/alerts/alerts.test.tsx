@@ -185,6 +185,14 @@ describe('reception alerts board', () => {
     resolution_note: null,
   }
 
+  it('gives receptionists a read-only board without a resolve button', async () => {
+    mockApi((path) => (path.startsWith('/alerts?') ? { status: 200, body: { alerts: [flagged] } } : undefined), makeUser('receptionist'))
+    renderApp('/portal/reception')
+    const row = await screen.findByTestId(`alert-row-${flagged.id}`)
+    expect(within(row).getByRole('link', { name: 'Phone patient' })).toBeInTheDocument()
+    expect(within(row).queryByRole('button', { name: 'Resolve' })).not.toBeInTheDocument()
+  })
+
   it('highlights red flagged rows, offers a phone link and requires a note to resolve', async () => {
     const user = userEvent.setup()
     const resolved: unknown[] = []
@@ -195,7 +203,7 @@ describe('reception alerts board', () => {
         return { status: 200, body: { alert: { ...flagged, status: 'resolved' } } }
       }
       return undefined
-    }, makeUser('receptionist'))
+    }, makeUser('admin'))
     renderApp('/portal/reception')
 
     const row = await screen.findByTestId(`alert-row-${flagged.id}`)

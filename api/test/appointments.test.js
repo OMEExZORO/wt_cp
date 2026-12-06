@@ -279,6 +279,17 @@ describe('receptionist branch scope', () => {
   })
 })
 
+describe('receptionist status limits', () => {
+  it('does not let a receptionist complete a visit', async () => {
+    const { app, db } = setup()
+    await assert.rejects(
+      controller.updateStatus(request('PATCH', `/api/v1/appointments/${APPOINTMENT}/status`, { status: 'completed' }, { role: 'receptionist', params: { id: APPOINTMENT } }), app),
+      (error) => error instanceof ValidationError && error.fields.status !== undefined,
+    )
+    assert.deepEqual(writes(db), [])
+  })
+})
+
 describe('appointment access', () => {
   it('does not show another patient their appointment', async () => {
     const { app } = setup((d) => d.on('FROM appointments a', detailRow({ patient_user_id: OTHER_USER })))

@@ -131,7 +131,6 @@ export default function App() {
               </Route>
               <Route element={<ProtectedRoute roles={['receptionist', 'admin']} />}>
                 <Route path="reception/reports" element={<StaffReportsPage />} />
-                <Route path="reception/reports/new" element={<UploadReportPage />} />
                 <Route path="reception/referrals" element={<StaffReferralsPage />} />
               </Route>
             </Route>

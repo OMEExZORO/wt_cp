@@ -393,7 +393,7 @@ describe('reception dashboard', () => {
     await user.click(screen.getByRole('button', { name: 'Check in Asha Kulkarni' }))
     await waitFor(() => expect(patches).toContainEqual({ status: 'checked_in' }))
     expect(await screen.findByText('Checked in')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Complete Asha Kulkarni' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Complete Asha Kulkarni' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Check in Asha Kulkarni' })).not.toBeInTheDocument()
   })
 

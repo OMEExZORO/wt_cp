@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useCallback, useEffect, useState } from 'react'
+import { useAppSelector } from '../../app/hooks'
+import { selectUser } from '../../features/auth/authSlice'
 import { StaffAlertsBoard } from '../../features/alerts/StaffAlertsBoard'
 import { bookingsApi } from '../../api/bookings'
 import { AppointmentActions } from '../../features/booking/AppointmentActions'
@@ -56,7 +58,8 @@ export function ReceptionRow({ appointment, onUpdated }: RowProps) {
 
   const urgencyEditable = appointment.status !== 'cancelled' && appointment.status !== 'no_show' && appointment.status !== 'completed'
   const attention = appointment.attention ?? []
-  const actions = actionsFor(appointment.status)
+  const isReception = useAppSelector(selectUser)?.role === 'receptionist'
+  const actions = actionsFor(appointment.status).filter((action) => !(isReception && action === 'completed'))
 
   return (
     <li className={`reception-row${appointment.needs_attention ? ' reception-row--attention' : ''}`}>
@@ -143,6 +146,7 @@ export function ReceptionRow({ appointment, onUpdated }: RowProps) {
 }
 
 export default function ReceptionDashboard() {
+  const user = useAppSelector(selectUser)
   const branches = usePublicResource('branches')
   const [date, setDate] = useState(todayIso())
   const [branchId, setBranchId] = useState('')
@@ -223,7 +227,7 @@ export default function ReceptionDashboard() {
           )}
         </>
       ) : null}
-      <StaffAlertsBoard canResolve />
+      <StaffAlertsBoard canResolve={user?.role !== 'receptionist'} />
     </section>
   )
 }

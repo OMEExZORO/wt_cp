@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { reportsApi } from '../../../api/reports'
+import { useAppSelector } from '../../../app/hooks'
+import { selectUser } from '../../../features/auth/authSlice'
 import { FormAlert } from '../../../components/form/FormAlert'
 import { TextField } from '../../../components/form/TextField'
 import { PageLoader } from '../../../components/PageLoader'
@@ -12,6 +14,7 @@ const searchRule = compose(rules.safe(), rules.maxLength(80))
 
 export default function StaffReportsPage() {
   const location = useLocation()
+  const canUpload = useAppSelector(selectUser)?.role !== 'receptionist'
   const base = location.pathname.replace(/\/reports\/?$/, '')
   const [draft, setDraft] = useState('')
   const [query, setQuery] = useState('')
@@ -22,11 +25,13 @@ export default function StaffReportsPage() {
   return (
     <section aria-labelledby="staff-reports-title">
       <h1 id="staff-reports-title">Reports</h1>
-      <p>
-        <Link className="btn btn--primary" to={`${base}/reports/new`}>
-          Upload a report
-        </Link>
-      </p>
+      {canUpload ? (
+        <p>
+          <Link className="btn btn--primary" to={`${base}/reports/new`}>
+            Upload a report
+          </Link>
+        </p>
+      ) : null}
       <form
         className="toolbar"
         role="search"

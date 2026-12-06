@@ -9,6 +9,7 @@ import { icsFilename } from '../../services/booking/ics-calendar.js'
 
 export const STAFF_ROLES = ['receptionist', 'doctor', 'admin']
 export const BOOKING_STAFF_ROLES = ['receptionist', 'admin']
+const RECEPTION_STATUSES = ['checked_in', 'no_show']
 
 const staffBranch = (user) => (user.role === 'receptionist' && user.branch_id ? String(user.branch_id) : null)
 
@@ -298,6 +299,9 @@ export const updateStatus = async (req, app) => {
   const status = data.status ?? null
   const urgency = data.urgency ?? null
   if (status === null && urgency === null) throw new ValidationError({ status: 'Choose a new status or urgency.' })
+  if (user.role === 'receptionist' && status !== null && !RECEPTION_STATUSES.includes(status)) {
+    throw ValidationError.withField('status', 'Reception can check patients in or mark no-shows. The doctor completes visits.')
+  }
   const row = await authorizedRow(req, app, user, STAFF_ROLES)
   const change = await app.services.booking.changeStatus(String(row.id), status, urgency)
   if (change.status.from !== change.status.to) {

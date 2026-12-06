@@ -5,7 +5,7 @@ const DETAIL = `SELECT r.id, r.appointment_id, r.patient_id, r.uploaded_by_user_
                 r.findings_encrypted, r.impression_encrypted, r.storage_driver, r.status, r.is_critical, r.released_at,
                 r.deleted_at, r.created_at, r.updated_at,
                 p.full_name AS patient_name, p.user_id AS patient_user_id,
-                a.reference_code AS appointment_reference, a.referral_id, a.status AS appointment_status,
+                a.reference_code AS appointment_reference, a.branch_id, a.referral_id, a.status AS appointment_status,
                 s.slot_date, t.name AS scan_name,
                 rr.user_id AS referrer_user_id, rf.referrer_id,
                 uu.full_name AS uploaded_by_name
@@ -103,6 +103,7 @@ export class Report extends Model {
     } else if (!['receptionist', 'doctor', 'admin'].includes(role)) {
       return { where: ' AND FALSE', params: [] }
     }
+    if (role === 'receptionist') where += " AND r.status IN ('final', 'amended')"
     if (role === 'receptionist' && user.branch_id) where += ` AND a.branch_id = ${bind(user.branch_id)}`
     if (filters.patient_id) where += ` AND r.patient_id = ${bind(filters.patient_id)}`
     if (filters.appointment_id) where += ` AND r.appointment_id = ${bind(filters.appointment_id)}`

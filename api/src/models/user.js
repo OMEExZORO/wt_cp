@@ -63,7 +63,7 @@ export class User extends Model {
       role: user.role,
       full_name: user.full_name,
       phone: user.phone ?? null,
-      branch_id: user.branch_id ?? null,
+      ...(user.branch_id ? { branch_id: user.branch_id } : {}),
       email_verified: Boolean(user.email_verified_at),
       email_verified_at: toIso(user.email_verified_at, zone),
       last_login_at: toIso(user.last_login_at, zone),
