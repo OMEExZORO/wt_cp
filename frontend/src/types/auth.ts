@@ -26,6 +26,7 @@ export interface User {
   role: Role
   full_name: string
   phone: string | null
+  branch_id?: string | null
   email_verified: boolean
   email_verified_at: string | null
   last_login_at: string | null

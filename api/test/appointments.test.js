@@ -88,7 +88,7 @@ const setup = (configure = () => {}) => {
   return harness
 }
 
-const request = (method, path, body = {}, { userId = PATIENT_USER, role = 'patient', params = {} } = {}) => {
+const request = (method, path, body = {}, { userId = PATIENT_USER, role = 'patient', params = {}, branchId = null } = {}) => {
   const req = new ApiRequest({
     method,
     path,
@@ -97,7 +97,7 @@ const request = (method, path, body = {}, { userId = PATIENT_USER, role = 'patie
     ip: '203.0.113.9',
   })
   req.user = {
-    id: userId, role, email: 'patient@diagnocare.test', full_name: 'Dev Patient', phone: '9000000004', email_verified_at: '2026-10-01',
+    id: userId, role, email: 'patient@diagnocare.test', full_name: 'Dev Patient', phone: '9000000004', email_verified_at: '2026-10-01', branch_id: branchId,
   }
   req.routeParams = params
   return req
@@ -237,6 +237,45 @@ describe('POST /appointments booking', () => {
     await controller.store(request('POST', '/api/v1/appointments', validBody({ answers: { [ALLERGY]: 'yes' } })), app)
     assert.deepEqual(audit.actions(), ['booking.created', 'booking.attention_flagged'])
     assert.deepEqual(audit.entries[0].options.metadata.attention_items, ['ct_contrast_allergy'])
+  })
+})
+
+describe('receptionist branch scope', () => {
+  it('hides appointments of another branch', async () => {
+    const { app } = setup((d) => d.on('FROM appointments a', detailRow({ branch_id: 'b1' })))
+    await assert.rejects(
+      controller.show(request('GET', `/api/v1/appointments/${APPOINTMENT}`, {}, { role: 'receptionist', branchId: 'b2', params: { id: APPOINTMENT } }), app),
+      NotFoundError,
+    )
+  })
+
+  it('shows appointments of the own branch', async () => {
+    const { app } = setup((d) => d.on('FROM appointments a', detailRow({ branch_id: 'b1' })))
+    const response = await controller.show(
+      request('GET', `/api/v1/appointments/${APPOINTMENT}`, {}, { role: 'receptionist', branchId: 'b1', params: { id: APPOINTMENT } }),
+      app,
+    )
+    assert.equal(response.status, 200)
+  })
+
+  it('does not let a receptionist cancel at another branch', async () => {
+    const { app, db } = setup((d) => d.on('FROM appointments a', detailRow({ branch_id: 'b1' })))
+    await assert.rejects(
+      controller.cancel(request('PATCH', `/api/v1/appointments/${APPOINTMENT}/cancel`, {}, { role: 'receptionist', branchId: 'b2', params: { id: APPOINTMENT } }), app),
+      NotFoundError,
+    )
+    assert.deepEqual(writes(db), [])
+  })
+
+  it('does not let a receptionist reschedule onto another branch', async () => {
+    const { app, db } = setup((d) =>
+      d.on('FROM appointments a', detailRow({ branch_id: 'b1' })).on('FROM slots WHERE id', slotRow({ id: OTHER_SLOT, branch_id: 'b2' })),
+    )
+    await assert.rejects(
+      controller.reschedule(request('PATCH', `/api/v1/appointments/${APPOINTMENT}/reschedule`, { slot_id: OTHER_SLOT }, { role: 'receptionist', branchId: 'b1', params: { id: APPOINTMENT } }), app),
+      (error) => error instanceof ValidationError && error.fields.slot_id !== undefined,
+    )
+    assert.deepEqual(writes(db), [])
   })
 })
 

@@ -341,6 +341,44 @@ describe('user admin', () => {
     assert.deepEqual(log.actions(), ['admin.user_created'])
   })
 
+  const BRANCH = '22222222-2222-4222-8222-222222222222'
+  const reception = { ...staff, role: 'receptionist' }
+
+  it('requires a branch for a receptionist', async () => {
+    const { app, db } = makeApp()
+    await rejects(call(app, users.store, { method: 'POST', body: reception }), ValidationError, 'branch_id')
+    assert.deepEqual(writes(db), [])
+  })
+
+  it('refuses an inactive branch for a receptionist', async () => {
+    const db = new FakeDb().on('SELECT * FROM branches WHERE id', { id: BRANCH, is_active: false })
+    const { app } = makeApp({ db })
+    await rejects(call(app, users.store, { method: 'POST', body: { ...reception, branch_id: BRANCH } }), ValidationError, 'branch_id')
+  })
+
+  it('creates a receptionist bound to a branch', async () => {
+    const db = new FakeDb()
+      .on('SELECT * FROM branches WHERE id', { id: BRANCH, is_active: true })
+      .on('SELECT EXISTS', { exists: false })
+      .on('INSERT INTO users', (params) => ({ id: OTHER, email: params[0], role: 'receptionist', full_name: params[3], is_active: true }))
+      .on('FROM users WHERE id', { id: OTHER, email: 'a@example.com', full_name: 'Asha Kulkarni', role: 'receptionist', branch_id: BRANCH, branch_name: 'Moshi', is_active: true, created_at: '2026-10-01 10:00:00+05:30' })
+    const { app } = makeApp({ db })
+    const response = await call(app, users.store, { method: 'POST', body: { ...reception, branch_id: BRANCH } })
+    assert.equal(response.status, 201)
+    assert.equal(response.decoded().data.branch_id, BRANCH)
+    assert.ok(db.ran('INSERT INTO users')[0].params.includes(BRANCH))
+  })
+
+  it('ignores a branch for doctors', async () => {
+    const db = new FakeDb()
+      .on('SELECT EXISTS', { exists: false })
+      .on('INSERT INTO users', (params) => ({ id: OTHER, email: params[0], role: 'doctor', full_name: params[3], is_active: true }))
+      .on('FROM users WHERE id', { id: OTHER, email: 'a@example.com', full_name: 'Asha Kulkarni', role: 'doctor', is_active: true, created_at: '2026-10-01 10:00:00+05:30' })
+    const { app } = makeApp({ db })
+    await call(app, users.store, { method: 'POST', body: { ...staff, branch_id: BRANCH } })
+    assert.ok(!db.ran('INSERT INTO users')[0].params.includes(BRANCH))
+  })
+
   it('conflicts on duplicate email', async () => {
     const db = new FakeDb().on('SELECT EXISTS', { exists: true })
     const { app } = makeApp({ db })

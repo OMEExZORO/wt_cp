@@ -3,7 +3,8 @@ import { ScanType } from './scan-type.js'
 
 const escapeLike = (value) => ScanType.escapeLike(value)
 
-const USER_COLUMNS = 'id, email, full_name, phone, role, is_active, email_verified_at, last_login_at, locked_until, created_at, updated_at'
+const USER_COLUMNS =
+  'id, email, full_name, phone, role, is_active, branch_id, (SELECT name FROM branches WHERE id = users.branch_id) AS branch_name, email_verified_at, last_login_at, locked_until, created_at, updated_at'
 const CHECKLIST_COLUMNS =
   'id, scan_type_id, modality, code, question, help_text, answer_type, is_required, attention_answers, sort_order, is_active'
 const SLOT_COLUMNS =
@@ -194,6 +195,10 @@ export class AdminRepository extends Model {
     if (has(filters, 'is_active')) {
       params.push(Boolean(filters.is_active))
       clauses.push(`is_active = $${params.length}`)
+    }
+    if (has(filters, 'branch_id')) {
+      params.push(filters.branch_id)
+      clauses.push(`branch_id = $${params.length}`)
     }
     if (has(filters, 'q') && filters.q !== '') {
       params.push(`%${escapeLike(String(filters.q))}%`)

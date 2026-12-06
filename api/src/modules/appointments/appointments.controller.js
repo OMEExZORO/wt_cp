@@ -10,6 +10,17 @@ import { icsFilename } from '../../services/booking/ics-calendar.js'
 export const STAFF_ROLES = ['receptionist', 'doctor', 'admin']
 export const BOOKING_STAFF_ROLES = ['receptionist', 'admin']
 
+const staffBranch = (user) => (user.role === 'receptionist' && user.branch_id ? String(user.branch_id) : null)
+
+const assertSlotInBranch = async (app, user, slotId) => {
+  const branch = staffBranch(user)
+  if (branch === null || slotId === undefined || slotId === null) return
+  const slot = await app.models.slots.find(String(slotId))
+  if (slot !== null && String(slot.branch_id) !== branch) {
+    throw ValidationError.withField('slot_id', 'You can only book and move appointments at your own branch.')
+  }
+}
+
 const isEmpty = (value) => value === undefined || value === null || value === '' || value === '0' || value === 0 || value === false
 
 const render = (app, row, now, forStaff, checklist = [], attention = []) =>
@@ -30,7 +41,11 @@ const authorizedRow = async (req, app, user, staffRoles = STAFF_ROLES) => {
   const row = await app.models.appointments.findDetailed(String(req.param('id')))
   if (row === null) throw new NotFoundError('Appointment not found.')
   if (user.role === 'patient' && String(row.patient_user_id) === String(user.id)) return row
-  if (staffRoles.includes(user.role)) return row
+  if (staffRoles.includes(user.role)) {
+    const branch = staffBranch(user)
+    if (branch !== null && String(row.branch_id) !== branch) throw new NotFoundError('Appointment not found.')
+    return row
+  }
   throw new NotFoundError('Appointment not found.')
 }
 
@@ -98,6 +113,8 @@ export const index = async (req, app) => {
     page: 'nullable|integer|min:1|max:1000',
     per_page: 'nullable|integer|min:1|max:100',
   })
+  const ownBranch = staffBranch(user)
+  if (ownBranch !== null) filters.branch_id = ownBranch
   const page = Number(filters.page ?? 1)
   const perPage = Number(filters.per_page ?? 50)
   const rows = await app.models.appointments.listForStaff(filters, clock.today(), clock.time(), perPage, (page - 1) * perPage)
@@ -183,6 +200,7 @@ export const store = async (req, app) => {
     throw new ValidationError(Object.keys(errors).length === 0 ? { scan_type_id: 'Choose a scan from the list.' } : errors)
   }
 
+  await assertSlotInBranch(app, user, data.slot_id)
   const patient = isStaff ? await walkInPatient(app, data, user, req) : await ownPatient(app, user)
   const evaluated = evaluateAnswers(items, answers)
   const urgency = isStaff ? (data.urgency ?? 'Routine') : 'Routine'
@@ -236,6 +254,7 @@ export const reschedule = async (req, app) => {
   const user = requireUser(req)
   const data = await app.validate(req, { slot_id: 'required|uuid' })
   const row = await authorizedRow(req, app, user, BOOKING_STAFF_ROLES)
+  await assertSlotInBranch(app, user, data.slot_id)
   let change
   try {
     change = await app.services.booking.reschedule(String(row.id), data.slot_id, user.role === 'patient')

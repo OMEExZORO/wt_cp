@@ -103,6 +103,7 @@ export class Report extends Model {
     } else if (!['receptionist', 'doctor', 'admin'].includes(role)) {
       return { where: ' AND FALSE', params: [] }
     }
+    if (role === 'receptionist' && user.branch_id) where += ` AND a.branch_id = ${bind(user.branch_id)}`
     if (filters.patient_id) where += ` AND r.patient_id = ${bind(filters.patient_id)}`
     if (filters.appointment_id) where += ` AND r.appointment_id = ${bind(filters.appointment_id)}`
     if (filters.status) where += ` AND r.status = ${bind(filters.status)}`

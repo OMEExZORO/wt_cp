@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { useApiQuery } from '../../hooks/useApi'
 import { adminApi } from '../../api/admin'
 import { useAppSelector } from '../../app/hooks'
 import { ConfirmDialog } from '../../components/admin/ConfirmDialog'
@@ -26,6 +27,11 @@ export default function UsersPage() {
   const [pending, setPending] = useState<Pending>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [notice, setNotice] = useState<string | null>(null)
+  const { data: branchData } = useApiQuery(() => adminApi.branches(), [])
+  const branchOptions = useMemo(
+    () => (branchData?.branches ?? []).filter((branch) => branch.is_active).map((branch) => ({ value: branch.id, label: branch.name })),
+    [branchData],
+  )
 
   const load = useCallback(
     async (page: number) => {
@@ -40,6 +46,7 @@ export default function UsersPage() {
       { key: 'full_name', header: 'Name' },
       { key: 'email', header: 'Email' },
       { key: 'role', header: 'Role', render: (user) => ROLE_LABEL[user.role] },
+      { key: 'branch_name', header: 'Branch', render: (user) => user.branch_name ?? (user.role === 'receptionist' ? 'Not assigned' : '-') },
       { key: 'is_active', header: 'Status', render: (user) => (user.is_active ? 'Active' : 'Deactivated') },
       { key: 'last_login_at', header: 'Last sign in', render: (user) => formatDateTime(user.last_login_at) },
     ],
@@ -52,11 +59,19 @@ export default function UsersPage() {
         { name: 'full_name', label: 'Full name', required: true, minLength: 2, maxLength: 120, validators: [rules.name()] },
         { name: 'phone', label: 'Mobile number', kind: 'tel', hint: '10 digit Indian mobile number' },
       ]
+      const branchField: FieldDef = {
+        name: 'branch_id',
+        label: 'Branch',
+        kind: 'select',
+        options: branchOptions,
+        hint: 'Required for receptionists. They only see and book appointments at this branch.',
+      }
       if (editing === null) {
         return [
           { name: 'email', label: 'Email address', kind: 'email', required: true },
           ...base,
           { name: 'role', label: 'Role', kind: 'select', required: true, options: STAFF_OPTIONS },
+          branchField,
           { name: 'password', label: 'Temporary password', kind: 'password', required: true, hint: 'At least 10 characters with upper and lower case, a number and a symbol.' },
         ]
       }
@@ -68,9 +83,10 @@ export default function UsersPage() {
       if (!isSelf) {
         editable.push({ name: 'is_active', label: 'Account is active', kind: 'checkbox' })
       }
+      if (editing.role === 'receptionist' || STAFF.includes(editing.role)) editable.push(branchField)
       return [...base, ...editable]
     },
-    [me?.id],
+    [me?.id, branchOptions],
   )
 
   return (
@@ -81,7 +97,7 @@ export default function UsersPage() {
         description="Create staff accounts, change staff roles and deactivate accounts. Accounts are deactivated rather than deleted so history stays intact."
         columns={columns}
         fields={fields}
-        deps={[reloadKey]}
+        deps={[reloadKey, branchOptions]}
         load={load}
         rowName={(user) => user.full_name}
         toForm={(user) => ({
@@ -89,17 +105,19 @@ export default function UsersPage() {
           full_name: text(user?.full_name),
           phone: text(user?.phone),
           role: user?.role ?? 'receptionist',
+          branch_id: text(user?.branch_id),
           password: '',
           is_active: user?.is_active ?? true,
         })}
         create={(values: Values) =>
-          adminApi.createUser({ email: str(values, 'email'), full_name: str(values, 'full_name'), phone: nullable(values, 'phone'), role: str(values, 'role'), password: str(values, 'password') })
+          adminApi.createUser({ email: str(values, 'email'), full_name: str(values, 'full_name'), phone: nullable(values, 'phone'), role: str(values, 'role'), branch_id: nullable(values, 'branch_id'), password: str(values, 'password') })
         }
         update={(user, values: Values) =>
           adminApi.updateUser(user.id, {
             full_name: str(values, 'full_name'),
             phone: nullable(values, 'phone'),
             ...(STAFF.includes(user.role) && user.id !== me?.id ? { role: str(values, 'role') } : {}),
+            ...(STAFF.includes(user.role) ? { branch_id: nullable(values, 'branch_id') } : {}),
             ...(user.id !== me?.id ? { is_active: flag(values, 'is_active') } : {}),
           })
         }

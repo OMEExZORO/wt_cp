@@ -15,6 +15,8 @@ export interface AdminUser {
   full_name: string
   phone: string | null
   role: Role
+  branch_id?: string | null
+  branch_name?: string | null
   is_active: boolean
   email_verified: boolean
   last_login_at: string | null

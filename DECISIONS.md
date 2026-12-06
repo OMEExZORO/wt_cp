@@ -134,3 +134,9 @@ The main design choices and the reasons for them, grouped by topic.
 - Slot capacity cannot go below current bookings (row lock). Bulk generation reuses `SlotGenerator` with a dry-run option and a 20000 row cap.
 - Admin list endpoints put pagination in `data`, because the frontend `api` client returns only `data`.
 - Reception can cancel and reschedule from each row and can book on behalf of a new or existing patient on `/portal/reception/walk-in`, using `GET /patients/lookup`.
+
+## Receptionist branches
+
+- Migration `023_staff_branch.sql` adds `users.branch_id` (nullable, `ON DELETE SET NULL`). Admins choose the branch when they create or edit a receptionist, and a receptionist cannot be saved without one. Doctors and admins never carry a branch.
+- A receptionist with a branch sees only that branch's appointments and reports, gets 404 for appointments elsewhere, and can book or reschedule only onto slots of their branch. A receptionist with no branch (an account created before migration 023) keeps clinic-wide access until an admin assigns one.
+- Admins set the initial password when creating the account and can email a reset link later. Deleting a branch clears the link and the receptionist falls back to clinic-wide access until reassigned.

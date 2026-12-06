@@ -8,6 +8,8 @@ import { SelectField } from '../../components/form/SelectField'
 import { SubmitButton } from '../../components/form/SubmitButton'
 import { TextField } from '../../components/form/TextField'
 import { PageLoader } from '../../components/PageLoader'
+import { useAppSelector } from '../../app/hooks'
+import { selectUser } from '../../features/auth/authSlice'
 import { usePublicResource } from '../../hooks/usePublicResource'
 import { NOTES_MAX, checklistErrors, describeBookingError, formatDate, formatSlotRange, notesProblem, type BookingFailure } from '../../lib/booking'
 import { fieldRules, normalisePhone } from '../../lib/validation'
@@ -29,7 +31,9 @@ export default function WalkInBooking() {
   const [patient, setPatient] = useState<PatientMatch | null>(null)
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
-  const [branchId, setBranchId] = useState('')
+  const me = useAppSelector(selectUser)
+  const ownBranchId = me?.role === 'receptionist' ? (me.branch_id ?? '') : ''
+  const [branchId, setBranchId] = useState(ownBranchId)
   const [scanId, setScanId] = useState('')
   const [date, setDate] = useState<string | null>(null)
   const [slot, setSlot] = useState<Slot | null>(null)
@@ -46,7 +50,8 @@ export default function WalkInBooking() {
   const [refreshKey, setRefreshKey] = useState(0)
   const [booked, setBooked] = useState<Appointment | null>(null)
 
-  const branchList = branches.data?.branches ?? []
+  const allBranches = branches.data?.branches ?? []
+  const branchList = ownBranchId === '' ? allBranches : allBranches.filter((candidate) => candidate.id === ownBranchId)
   const scanList = scanTypes.data?.scan_types ?? []
   const branch = branchList.find((candidate) => candidate.id === branchId) ?? null
 

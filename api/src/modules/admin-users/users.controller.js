@@ -15,11 +15,18 @@ const present = (row, app) => ({
   full_name: row.full_name,
   phone: row.phone ?? null,
   role: row.role,
+  branch_id: row.branch_id ?? null,
+  branch_name: row.branch_name ?? null,
   is_active: flag(row.is_active),
   email_verified: Boolean(row.email_verified_at),
   last_login_at: toIso(row.last_login_at ?? null, app.config.timezone),
   created_at: toIso(row.created_at ?? null, app.config.timezone),
 })
+
+const assertActiveBranch = async (app, branchId) => {
+  const branch = await app.models.branches.find(branchId)
+  if (branch === null || !flag(branch.is_active)) throw ValidationError.withField('branch_id', 'Choose an active branch.')
+}
 
 const assertNotLastAdmin = async (app, target, field) => {
   if (target.role === 'admin' && flag(target.is_active) && (await app.models.adminRepository.activeAdminCount()) <= 1) {
@@ -32,6 +39,7 @@ export const index = async (req, app) => {
   const validated = await app.validate(req, {
     role: `nullable|in:${ROLES.join(',')}`,
     is_active: 'nullable|boolean',
+    branch_id: 'nullable|uuid',
     q: 'nullable|string|max:80',
   })
   const filters = withoutNulls(validated)
@@ -46,8 +54,14 @@ export const store = async (req, app) => {
     full_name: 'required|name|min:2|max:120',
     phone: 'nullable|phone',
     role: `required|in:${STAFF_ROLES.join(',')}`,
+    branch_id: 'nullable|uuid',
     password: 'required|password',
   })
+  const branchId = data.role === 'receptionist' ? (data.branch_id ?? null) : null
+  if (data.role === 'receptionist') {
+    if (branchId === null) throw ValidationError.withField('branch_id', 'Choose the branch this receptionist works at.')
+    await assertActiveBranch(app, branchId)
+  }
   const users = app.models.users
   if (await users.emailExists(data.email)) {
     throw new ConflictError('An account with this email already exists.', { email: 'An account with this email already exists.' })
@@ -62,6 +76,7 @@ export const store = async (req, app) => {
         role: data.role,
         full_name: data.full_name,
         phone: data.phone ?? null,
+        branch_id: branchId,
         email_verified_at: now,
         password_changed_at: now,
       }),
@@ -80,6 +95,7 @@ export const update = async (req, app) => {
     full_name: 'sometimes|required|name|min:2|max:120',
     phone: 'sometimes|nullable|phone',
     role: `sometimes|required|in:${ROLES.join(',')}`,
+    branch_id: 'sometimes|nullable|uuid',
     is_active: 'sometimes|required|boolean',
   })
 
@@ -96,6 +112,16 @@ export const update = async (req, app) => {
   if (data.is_active === false && flag(target.is_active)) {
     if (targetIsSelf) throw ValidationError.withField('is_active', 'You cannot deactivate your own account.')
     await assertNotLastAdmin(app, target, 'is_active')
+  }
+
+  const finalRole = data.role ?? target.role
+  if (finalRole === 'receptionist') {
+    const branchId = Object.hasOwn(data, 'branch_id') ? data.branch_id : (target.branch_id ?? null)
+    if (branchId === null || branchId === undefined) throw ValidationError.withField('branch_id', 'Choose the branch this receptionist works at.')
+    if (Object.hasOwn(data, 'branch_id')) await assertActiveBranch(app, branchId)
+    data.branch_id = branchId
+  } else if (STAFF_ROLES.includes(finalRole) || Object.hasOwn(data, 'branch_id')) {
+    data.branch_id = null
   }
 
   const updated = await runWrite(() => app.models.users.update(id, data), 'This change conflicts with an existing record.')

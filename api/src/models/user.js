@@ -7,7 +7,7 @@ export class User extends Model {
   static table = 'users'
   static fillable = [
     'email', 'password_hash', 'role', 'full_name', 'phone', 'is_active', 'email_verified_at',
-    'password_changed_at', 'consent_given_at', 'consent_version',
+    'password_changed_at', 'consent_given_at', 'consent_version', 'branch_id',
   ]
 
   findByEmail(email) {
@@ -63,6 +63,7 @@ export class User extends Model {
       role: user.role,
       full_name: user.full_name,
       phone: user.phone ?? null,
+      branch_id: user.branch_id ?? null,
       email_verified: Boolean(user.email_verified_at),
       email_verified_at: toIso(user.email_verified_at, zone),
       last_login_at: toIso(user.last_login_at, zone),
