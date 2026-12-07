@@ -63,6 +63,15 @@ export class CriticalAlert extends Model {
     return this.db.execute('UPDATE reports SET is_critical = TRUE WHERE id = $1', [reportId])
   }
 
+  async inBranch(alertId, branchId) {
+    return Boolean(
+      await this.db.value(
+        'SELECT EXISTS (SELECT 1 FROM critical_alerts ca JOIN reports r ON r.id = ca.report_id JOIN appointments a ON a.id = r.appointment_id WHERE ca.id = $1 AND a.branch_id = $2)',
+        [alertId, branchId],
+      ),
+    )
+  }
+
   findDetailed(id) {
     return this.db.one(`${DETAIL} WHERE ca.id = $1`, [id])
   }
@@ -140,6 +149,10 @@ export class CriticalAlert extends Model {
     }
     if (filters.flagged) where += " AND ca.staff_flagged_at IS NOT NULL AND ca.status IN ('open', 'notified', 'escalated')"
     if (filters.q) where += ` AND p.full_name ILIKE ${bind(`%${escapeLike(filters.q)}%`)}`
+    if (filters.branch_id) {
+      params.push(filters.branch_id)
+      where += ` AND EXISTS (SELECT 1 FROM reports br JOIN appointments ba ON ba.id = br.appointment_id WHERE br.id = ca.report_id AND ba.branch_id = $${params.length})`
+    }
     return { where, params }
   }
 }

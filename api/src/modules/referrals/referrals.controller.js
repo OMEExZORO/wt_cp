@@ -11,6 +11,15 @@ const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 
 const isStaff = (user) => STAFF_ROLES.includes(user.role)
 
+const assertOwnBranch = async (app, user, appointmentId) => {
+  if (user.role !== 'receptionist' || !user.branch_id || typeof appointmentId !== 'string') return
+  if (!/^[0-9a-f-]{36}$/i.test(appointmentId)) return
+  const appointment = await app.models.appointments.findDetailed(appointmentId)
+  if (appointment !== null && String(appointment.branch_id) !== String(user.branch_id)) {
+    throw ValidationError.withField('appointment_id', 'You can only link appointments at your own branch.')
+  }
+}
+
 const authorized = async (req, app, user) => {
   const row = await app.models.referrals.findDetailed(String(req.param('id')))
   if (row === null) throw new NotFoundError('Referral not found.')
@@ -141,6 +150,7 @@ export const show = async (req, app) => {
 
 export const update = async (req, app) => {
   const user = requireUser(req)
+  await assertOwnBranch(app, user, req.body().appointment_id)
   const data = await app.validate(req, {
     status: `sometimes|required|in:${Referral.STAFF_STATUSES.join(',')}`,
     appointment_id: 'sometimes|required|uuid',

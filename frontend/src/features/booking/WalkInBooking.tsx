@@ -196,7 +196,7 @@ export default function WalkInBooking() {
         {failure?.slotFull ? (
           <>
             <FormAlert>{failure.message}</FormAlert>
-            {failure.suggestion !== null && branchId !== '' ? (
+            {failure.suggestion !== null && branchId !== '' && (ownBranchId === '' || failure.suggestion.branch.id === ownBranchId) ? (
               <SuggestionBanner suggestion={failure.suggestion} currentBranchId={branchId} title="This time was just taken" onAccept={applySuggestion} />
             ) : null}
           </>

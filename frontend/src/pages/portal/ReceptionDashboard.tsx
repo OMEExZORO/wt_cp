@@ -149,7 +149,8 @@ export default function ReceptionDashboard() {
   const user = useAppSelector(selectUser)
   const branches = usePublicResource('branches')
   const [date, setDate] = useState(todayIso())
-  const [branchId, setBranchId] = useState('')
+  const ownBranchId = user?.role === 'receptionist' ? (user.branch_id ?? '') : ''
+  const [branchId, setBranchId] = useState(ownBranchId)
   const [items, setItems] = useState<Appointment[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 

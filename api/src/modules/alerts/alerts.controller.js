@@ -5,6 +5,8 @@ import { toIso } from '../../core/time.js'
 import * as presenter from '../../services/alerts/alert-presenter.js'
 import { mayAcknowledge } from '../../services/alerts/alert-workflow.js'
 
+const staffBranch = (req) => (req.user?.role === 'receptionist' && req.user.branch_id ? String(req.user.branch_id) : null)
+
 export const flag = async (req, app) => {
   const user = requireUser(req)
   const data = await app.validate(req, { note: 'nullable|text|max:1000' })
@@ -34,6 +36,8 @@ export const index = async (req, app) => {
     q: 'nullable|string|max:80',
     page: 'nullable|integer|min:1',
   })
+  const branch = staffBranch(req)
+  if (branch !== null) filters.branch_id = branch
   const page = Number(filters.page ?? 1)
   const perPage = 25
   const rows = await app.models.criticalAlerts.listForStaff(filters, perPage, (page - 1) * perPage)
@@ -47,6 +51,8 @@ export const index = async (req, app) => {
 export const events = async (req, app) => {
   const alert = await app.models.criticalAlerts.findDetailed(String(req.param('id')))
   if (alert === null) throw new NotFoundError('Alert not found.')
+  const branch = staffBranch(req)
+  if (branch !== null && !(await app.models.criticalAlerts.inBranch(String(alert.id), branch))) throw new NotFoundError('Alert not found.')
   const rows = await app.models.alertEvents.forAlert(String(alert.id))
   return ok({
     alert: presenter.staff(alert, app.config.timezone),
