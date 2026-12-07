@@ -84,6 +84,9 @@ export default function UsersPage() {
         editable.push({ name: 'is_active', label: 'Account is active', kind: 'checkbox' })
       }
       if (editing.role === 'receptionist' || STAFF.includes(editing.role)) editable.push(branchField)
+      if (!isSelf) {
+        editable.push({ name: 'password', label: 'New temporary password', kind: 'password', hint: 'Leave empty to keep the current password. The person must change it at next sign in.' })
+      }
       return [...base, ...editable]
     },
     [me?.id, branchOptions],
@@ -119,6 +122,7 @@ export default function UsersPage() {
             ...(STAFF.includes(user.role) && user.id !== me?.id ? { role: str(values, 'role') } : {}),
             ...(STAFF.includes(user.role) ? { branch_id: nullable(values, 'branch_id') } : {}),
             ...(user.id !== me?.id ? { is_active: flag(values, 'is_active') } : {}),
+            ...(user.id !== me?.id && str(values, 'password') !== '' ? { password: str(values, 'password') } : {}),
           })
         }
         toolbar={

@@ -21,5 +21,8 @@ export function ProtectedRoute({ roles }: ProtectedRouteProps) {
   if (roles !== undefined && !roles.includes(user.role)) {
     return <Navigate to="/403" replace state={{ from: location.pathname }} />
   }
+  if (user.must_change_password === true && location.pathname !== '/portal/account') {
+    return <Navigate to="/portal/account" replace />
+  }
   return <Outlet />
 }

@@ -7,7 +7,7 @@ export class User extends Model {
   static table = 'users'
   static fillable = [
     'email', 'password_hash', 'role', 'full_name', 'phone', 'is_active', 'email_verified_at',
-    'password_changed_at', 'consent_given_at', 'consent_version', 'branch_id',
+    'password_changed_at', 'consent_given_at', 'consent_version', 'branch_id', 'must_change_password',
   ]
 
   findByEmail(email) {
@@ -42,7 +42,7 @@ export class User extends Model {
 
   updatePassword(id, hash, changedAt) {
     return this.db.execute(
-      'UPDATE users SET password_hash = $1, password_changed_at = $2, failed_login_count = 0, locked_until = NULL WHERE id = $3',
+      'UPDATE users SET password_hash = $1, password_changed_at = $2, must_change_password = FALSE, failed_login_count = 0, locked_until = NULL WHERE id = $3',
       [hash, changedAt, id],
     )
   }
@@ -64,6 +64,7 @@ export class User extends Model {
       full_name: user.full_name,
       phone: user.phone ?? null,
       ...(user.branch_id ? { branch_id: user.branch_id } : {}),
+      ...(user.must_change_password ? { must_change_password: true } : {}),
       email_verified: Boolean(user.email_verified_at),
       email_verified_at: toIso(user.email_verified_at, zone),
       last_login_at: toIso(user.last_login_at, zone),

@@ -77,6 +77,7 @@ export const store = async (req, app) => {
         full_name: data.full_name,
         phone: data.phone ?? null,
         branch_id: branchId,
+        must_change_password: true,
         email_verified_at: now,
         password_changed_at: now,
       }),
@@ -97,7 +98,13 @@ export const update = async (req, app) => {
     role: `sometimes|required|in:${ROLES.join(',')}`,
     branch_id: 'sometimes|nullable|uuid',
     is_active: 'sometimes|required|boolean',
+    password: 'sometimes|nullable|password',
   })
+  const newPassword = data.password ?? null
+  delete data.password
+  if (newPassword !== null && String(target.id) === String(actor.id)) {
+    throw ValidationError.withField('password', 'Change your own password under My account.')
+  }
 
   const targetIsSelf = String(target.id) === String(actor.id)
   const isStaff = STAFF_ROLES.includes(target.role)
@@ -125,8 +132,16 @@ export const update = async (req, app) => {
   }
 
   const updated = await runWrite(() => app.models.users.update(id, data), 'This change conflicts with an existing record.')
-  if (data.is_active === false) await app.services.remember.revokeAll(id)
-  await record(app, req, 'admin.user_updated', 'user', id, { fields: Object.keys(data) })
+  if (newPassword !== null) {
+    await app.models.users.update(id, {
+      password_hash: await hashPassword(newPassword),
+      password_changed_at: sqlTimestamp(new Date(), app.config.timezone),
+      must_change_password: true,
+    })
+  }
+  if (data.is_active === false || newPassword !== null) await app.services.remember.revokeAll(id)
+  const fields = [...Object.keys(data), ...(newPassword !== null ? ['password'] : [])]
+  await record(app, req, 'admin.user_updated', 'user', id, { fields })
   return ok(present((await repository.userById(id)) ?? updated ?? target, app))
 }
 

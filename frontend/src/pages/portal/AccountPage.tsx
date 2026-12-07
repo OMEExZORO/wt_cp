@@ -5,7 +5,7 @@ import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import { FormAlert } from '../../components/form/FormAlert'
 import { SubmitButton } from '../../components/form/SubmitButton'
 import { TextField } from '../../components/form/TextField'
-import { selectUser, sessionExpired } from '../../features/auth/authSlice'
+import { fetchMe, selectUser, sessionExpired } from '../../features/auth/authSlice'
 import { useForm } from '../../hooks/useForm'
 import { compose, fieldRules, rules } from '../../lib/validation'
 
@@ -40,6 +40,9 @@ export default function AccountPage() {
       })
       form.reset(initialValues)
       setNotice({ tone: 'success', text: result.message })
+      if (user?.must_change_password === true) {
+        void dispatch(fetchMe())
+      }
     } catch (cause) {
       if (cause instanceof ApiError) {
         form.setServerErrors(cause.fields)
@@ -61,6 +64,9 @@ export default function AccountPage() {
   return (
     <section aria-labelledby="account-title">
       <h1 id="account-title">My account</h1>
+      {user?.must_change_password === true ? (
+        <FormAlert>You are using a temporary password. Choose your own password below to continue.</FormAlert>
+      ) : null}
       {user !== null ? (
         <dl className="details">
           <dt>Name</dt>
