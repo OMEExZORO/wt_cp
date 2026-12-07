@@ -149,3 +149,7 @@ To rotate the key, generate a new `ENCRYPTION_KEY`, move the old one into `ENCRY
 | [PROGRESS.md](PROGRESS.md) | What was built and how it was verified |
 | [MANUAL_STEPS.md](MANUAL_STEPS.md) | Items that need the centre or the hosting accounts |
 | [CREDITS.md](CREDITS.md) | Credits |
+
+## Backups
+
+`npm run backup` writes an encrypted copy of the database tables to a `backups` folder next to the repository (set `BACKUP_DIR` to change it). It is encrypted with `BACKUP_PASSPHRASE`, or `ENCRYPTION_KEY` if that is not set, so keep that value somewhere safe. `npm run backup -- check <file>` confirms a file can be read. Report files stay in the private storage bucket and are not part of this export, and there is no automatic restore command.

@@ -17,6 +17,7 @@
     "test:api:php": "php backend/vendor/bin/phpunit -c backend/phpunit.xml",
     "test:web": "npm run test --prefix frontend",
     "test:alerts": "npm test --prefix services/alerts",
+    "backup": "node api/scripts/backup.mjs",
     "migrate": "php backend/bin/migrate.php",
     "migrate:status": "php backend/bin/migrate.php --status",
     "seed": "php backend/bin/seed.php base",
