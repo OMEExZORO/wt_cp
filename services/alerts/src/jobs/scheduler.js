@@ -1,10 +1,12 @@
+import { pool } from '../db.js'
 import { audit } from '../lib/audit.js'
 import { runEscalation } from './escalation.js'
 import { runReminders } from './reminders.js'
+import { topUpSlots } from './slotTopUp.js'
 
 const blank = () => ({ last_run_at: null, last_duration_ms: null, last_result: null, last_error: null, running: false })
-const state = { escalation: blank(), reminders: blank() }
-const jobs = { escalation: runEscalation, reminders: runReminders }
+const state = { escalation: blank(), reminders: blank(), slots: blank() }
+const jobs = { escalation: runEscalation, reminders: runReminders, slots: () => topUpSlots(pool) }
 
 export const runJob = async (name) => {
   const entry = state[name]

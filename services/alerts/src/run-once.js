@@ -2,7 +2,7 @@ import { runJob } from './jobs/scheduler.js'
 import { pool } from './db.js'
 
 let failed = false
-for (const name of ['escalation', 'reminders']) {
+for (const name of ['escalation', 'reminders', 'slots']) {
   try {
     const result = await runJob(name)
     process.stdout.write(`${name}: ${JSON.stringify(result)}\n`)
