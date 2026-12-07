@@ -18,7 +18,7 @@ The project was built as a web technology course project (CS3111). The same API 
 | `api/` | Production REST API: Node.js 22, Express 5, `pg`, 101 routes in 22 modules |
 | `backend/` | Reference REST API in plain PHP 8.3 (own router, middleware pipeline and container). Same routes, responses and database. Not deployed |
 | `services/alerts/` | Node.js worker: critical alert escalation, appointment reminders, status page, rotating audit log |
-| `database/` | 21 SQL migrations (numbered 001 to 022, 016 is unused) and seed files |
+| `database/` | 23 SQL migrations (numbered 001 to 024, 016 is unused) and seed files |
 | `postman/` | Postman collection and environment (174 requests, 386 assertions) |
 | `tests/flow/` | End-to-end script that runs the whole patient journey against a running API |
 | `docs/` | Architecture, API, security, deployment, conventions, syllabus mapping, test report |
@@ -89,9 +89,9 @@ Stop the Node API first, since both use port 8000. The PHP API keeps sessions in
 
 | Suite | Command | Result at handover |
 |---|---|---|
-| Node API (`node:test`) | `npm run test:api` | 330 tests in 54 suites, all passing, no database needed |
-| Frontend (Vitest) | `npm run test:web` | 161 tests in 16 files, all passing |
-| Alerts worker | `npm run test:alerts` | 17 tests, all passing |
+| Node API (`node:test`) | `npm run test:api` | 347 tests, all passing, no database needed |
+| Frontend (Vitest) | `npm run test:web` | 162 tests in 16 files, all passing |
+| Alerts worker | `npm run test:alerts` | 19 tests, all passing |
 | PHP reference (PHPUnit) | `npm run test:api:php` | 441 tests, 1008 assertions, no failures |
 | Postman collection | newman, see the test report | 174 requests, 386 assertions, 0 failed against both APIs |
 | Full journey | `node tests/flow/full-journey.mjs` | 15 of 15 steps (needs `DEV_SEED_PASSWORD`) |
@@ -128,7 +128,7 @@ To rotate the key, generate a new `ENCRYPTION_KEY`, move the old one into `ENCRY
 - There are no online payments. Fees are not published.
 - SMS is a stub that records an `sms_stub` event. Email is the working notification channel, and it writes to a log file until SMTP credentials are set.
 - The in-app critical alert banner is polled every 60 seconds. There is no push channel.
-- In production the escalation and reminder jobs run from GitHub Actions every 30 minutes, so an escalation step can be up to 30 minutes later than its due time. The always-on worker in `render.yaml` checks every 60 seconds if it is kept running.
+- In production the escalation and reminder jobs run from a GitHub Actions schedule set to 30 minutes. GitHub often delays it to several hours and pauses it after 60 days without repository activity, so an escalation step can be hours later than its due time. The always-on worker in `render.yaml` checks every 60 seconds if it is kept running.
 - The Render free plan puts the API to sleep after 15 idle minutes. The GitHub workflow pings it to keep it awake, and a cold start can take up to a minute.
 - The Privacy and Terms pages were written by the team and have not been reviewed by a lawyer.
 - The WhatsApp number and contact email are not shown on the site because the centre has not supplied them.

@@ -6,11 +6,11 @@ What was built, in the order it was built, and how each part was checked. All pa
 
 | Area | Result |
 |---|---|
-| Database | 21 migrations (001 to 022, 016 unused) creating 25 tables plus `schema_migrations`. Row level security on every table. Base seed: 4 branches, 56 scan types, checklist items, FAQs and site settings |
-| Node.js API (`api/`) | 101 routes in 22 modules. 330 tests in 54 suites |
-| PHP reference API (`backend/`) | The same 101 routes. 441 PHPUnit tests, 1008 assertions |
-| Alerts worker (`services/alerts/`) | Escalation, reminders, status page, rotating log. 17 tests |
-| Frontend (`frontend/`) | React 18 app with public site, patient, reception, doctor, referrer and admin portals. 161 Vitest tests in 16 files |
+| Database | 23 migrations (001 to 024, 016 unused) creating 25 tables plus `schema_migrations`. Row level security on every table. Base seed: 4 branches, 56 scan types, checklist items, FAQs and site settings |
+| Node.js API (`api/`) | 101 routes in 22 modules. 347 tests |
+| PHP reference API (`backend/`) | The same 101 routes. 441 PHPUnit tests, 1008 assertions. It does not include the handover changes listed below |
+| Alerts worker (`services/alerts/`) | Escalation, reminders, status page, rotating log, slot top-up. 19 tests |
+| Frontend (`frontend/`) | React 18 app with public site, patient, reception, doctor, referrer and admin portals. 162 Vitest tests in 16 files |
 | End-to-end | Postman collection (174 requests, 386 assertions), full journey script (15 steps), 45-case live attack check on the PHP API |
 | Delivery | Docker images for the API and the worker, `render.yaml`, Vercel configuration, CI workflow, scheduled alert job |
 
@@ -28,6 +28,8 @@ What was built, in the order it was built, and how each part was checked. All pa
 10. Node.js API. The PHP API was ported to `api/` and is now what Render builds. Sessions moved to the `http_sessions` table (migration 020). Migrations 017 to 022 added review sources and flags, the official branch list, session storage, opening hours and affiliation, and the doctor biography.
 11. Frontend polish. Header and hero layout fixes, dark mode logo, cookie consent banner, SEO structured data, Lighthouse scores of 90 or more on performance for the home, services and login pages.
 
+12. Handover changes (Node API and frontend only). Receptionists belong to one branch and are limited to front-desk duties (migration 023). Temporary passwords must be changed at first sign in and admins can set new ones (migration 024). Slots are topped up 60 days ahead by the scheduled job. Added `npm run backup` and a web app manifest. Test data was removed from the live database.
+
 ## How it was verified
 
 - Node API: `node --test` in `api` passes 330 tests without a database.
@@ -41,6 +43,6 @@ What was built, in the order it was built, and how each part was checked. All pa
 
 Test cases and results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
-## Data left in the shared database
+## Database state at handover
 
-The immutability trigger and `RESTRICT` foreign keys stop test rows in `alert_events` and their parents from being deleted. The development runs left labelled rows: appointments with reference codes starting `DEVP6`, a referral `DEVP6-REF`, reports with storage paths under `devp6/`, two critical alerts and their events, and deactivated users named "Flow Test", "Postman Staff" and similar (emails `flow.<id>@diagnocare.test`, `staff.<id>@diagnocare.test`, `postman.<id>@diagnocare.test`). A production deployment should use a separate Supabase project seeded with `npm run seed` only.
+The development rows were deleted from the live database before handover. It holds the clinic content, appointment slots, one administrator, one team patient account, the pending Google reviews and the audit log.
