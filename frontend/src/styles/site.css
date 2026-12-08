@@ -321,7 +321,7 @@ p {
   padding: 0;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .site-header__toggle {
     display: none;
   }
@@ -1678,4 +1678,9 @@ p {
   .hero__art {
     transform: none;
   }
+}
+
+.site-footer__phone {
+  display: inline-block;
+  margin-right: var(--space-3);
 }

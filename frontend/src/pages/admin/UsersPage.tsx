@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, useEffect, useRef } from 'react'
 import { useApiQuery } from '../../hooks/useApi'
 import { adminApi } from '../../api/admin'
 import { useAppSelector } from '../../app/hooks'
@@ -27,6 +27,13 @@ export default function UsersPage() {
   const [pending, setPending] = useState<Pending>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [notice, setNotice] = useState<string | null>(null)
+  const noticeRef = useRef<HTMLParagraphElement>(null)
+
+  useEffect(() => {
+    if (notice !== null) {
+      noticeRef.current?.scrollIntoView?.({ block: 'center' })
+    }
+  }, [notice])
   const { data: branchData } = useApiQuery(() => adminApi.branches(), [])
   const branchOptions = useMemo(
     () => (branchData?.branches ?? []).filter((branch) => branch.is_active).map((branch) => ({ value: branch.id, label: branch.name })),
@@ -94,6 +101,11 @@ export default function UsersPage() {
 
   return (
     <>
+      {notice !== null ? (
+        <p ref={noticeRef} className="alert alert--success" role="status">
+          {notice}
+        </p>
+      ) : null}
       <CrudPage<AdminUser>
         title="Users"
         entity="user"
@@ -167,11 +179,6 @@ export default function UsersPage() {
           </>
         )}
       />
-      {notice !== null ? (
-        <p className="alert alert--success" role="status">
-          {notice}
-        </p>
-      ) : null}
       {pending?.kind === 'toggle' ? (
         <ConfirmDialog
           title={pending.user.is_active ? 'Deactivate account' : 'Activate account'}
@@ -196,9 +203,9 @@ export default function UsersPage() {
           confirmLabel="Send reset link"
           onCancel={() => setPending(null)}
           onConfirm={async () => {
-            await adminApi.sendPasswordReset(pending.user.id)
+            const result = await adminApi.sendPasswordReset(pending.user.id)
             setPending(null)
-            setNotice(`A password reset link was emailed to ${pending.user.email}.`)
+            setNotice(result.message)
           }}
         >
           <p>

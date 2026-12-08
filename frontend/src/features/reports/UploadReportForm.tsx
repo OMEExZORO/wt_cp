@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { reportsApi } from '../../api/reports'
 import { FormAlert } from '../../components/form/FormAlert'
 import { SelectField } from '../../components/form/SelectField'
@@ -39,6 +39,7 @@ export function UploadReportForm({ appointments, initialAppointmentId = '', onUp
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<ReportDetail | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
 
   const fileError = validateReportFile(file)
   const visibleFileError = fileTouched ? (form.errors.file ?? fileError ?? undefined) : form.errors.file
@@ -48,6 +49,8 @@ export function UploadReportForm({ appointments, initialAppointmentId = '', onUp
     setFile(event.target.files?.[0] ?? null)
     setFileTouched(true)
     setDone(null)
+    setError(null)
+    form.setServerErrors({})
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -85,13 +88,14 @@ export function UploadReportForm({ appointments, initialAppointmentId = '', onUp
       }
     } finally {
       setUploading(false)
+      formRef.current?.scrollIntoView?.({ block: 'start' })
     }
   }
 
   const options = appointments.map((appointment) => ({ value: appointment.id, label: appointmentLabel(appointment) }))
 
   return (
-    <form className="stack" onSubmit={(event) => void handleSubmit(event)} noValidate aria-label="Upload report">
+    <form ref={formRef} className="stack" onSubmit={(event) => void handleSubmit(event)} noValidate aria-label="Upload report">
       {error !== null ? <FormAlert>{error}</FormAlert> : null}
       {done !== null ? <FormAlert tone="success">Report “{done.title}” was uploaded and encrypted.</FormAlert> : null}
 

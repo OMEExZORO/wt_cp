@@ -72,7 +72,7 @@ const detailRow = (overrides = {}) => ({
   ...overrides,
 })
 
-const setup = (configure = () => {}) => {
+const setup = (configure = () => {}, env = { MAIL_DRIVER: 'smtp' }) => {
   const db = new FakeDb()
     .on('FROM scan_types t JOIN scan_categories', {
       id: SCAN, slug: 'ct-brain', modality: 'CT', name: 'CT Brain', preparation_tips: 'Remove metal items.',
@@ -83,7 +83,7 @@ const setup = (configure = () => {}) => {
       help_text: null, answer_type: 'yes_no_unsure', is_required: true, attention_answers: ['yes', 'unsure'], sort_order: 1,
     })
   configure(db)
-  const harness = makeApp({ db })
+  const harness = makeApp({ db, env })
   harness.app.services.clock.fixed = FIXED_NOW
   return harness
 }
@@ -160,6 +160,13 @@ describe('POST /appointments booking', () => {
       .on('SELECT EXISTS (SELECT 1 FROM appointments WHERE reference_code', { exists: false })
       .on('INSERT INTO appointments', { id: APPOINTMENT })
   }
+
+  it('does not report an email as sent while mail is off', async () => {
+    const { app } = setup((d) => bookingDb(d), {})
+    const response = await controller.store(request('POST', '/api/v1/appointments', validBody()), app)
+    assert.equal(response.status, 201)
+    assert.equal(response.decoded().data.email_sent, false)
+  })
 
   it('books inside a transaction, increments the slot, audits and emails', async () => {
     const { app, db, audit, mailer } = setup((d) => bookingDb(d))

@@ -4,7 +4,11 @@ import { requireUser } from '../../core/http.js'
 export const forgot = async (req, app) => {
   const data = await app.validate(req, { email: 'required|email|max:254' })
   await app.services.passwords.requestReset(data.email, req)
-  return message('If an account exists for that email, we have sent a link to reset the password.')
+  return message(
+    app.config.mail.driver === 'log'
+      ? 'Password reset by email is not switched on yet. Please call the centre to get a new password.'
+      : 'If an account exists for that email, we have sent a link to reset the password.',
+  )
 }
 
 export const reset = async (req, app) => {

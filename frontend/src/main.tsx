@@ -17,6 +17,12 @@ setUnauthorizedHandler(() => {
   store.dispatch(sessionExpired())
 })
 
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) {
+    window.location.reload()
+  }
+})
+
 const rootElement = document.getElementById('root')
 
 if (rootElement) {

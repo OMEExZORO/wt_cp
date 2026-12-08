@@ -56,6 +56,7 @@ export class AppointmentNotifier {
   async send(row, template, extra = {}) {
     const email = String(row.patient_email ?? '').trim()
     if (email === '') return false
+    const delivers = this.config.mail?.driver !== 'log'
     const vars = {
       name: String(row.patient_name),
       reference: String(row.reference_code),
@@ -75,6 +76,7 @@ export class AppointmentNotifier {
         content: appointmentIcs(row, this.clock.now(), this.domain(), this.portalUrl(row)),
       },
     ]
-    return this.mail.sendTemplate(email, String(row.patient_name), template, vars, attachments)
+    const sent = await this.mail.sendTemplate(email, String(row.patient_name), template, vars, attachments)
+    return sent && delivers
   }
 }

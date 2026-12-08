@@ -195,9 +195,9 @@ export default function ReceptionDashboard() {
           <label htmlFor="reception-branch" className="field__label">
             Branch
           </label>
-          <select id="reception-branch" className="field__input" value={branchId} onChange={(event) => setBranchId(event.target.value)}>
-            <option value="">All branches</option>
-            {(branches.data?.branches ?? []).map((branch) => (
+          <select id="reception-branch" className="field__input" value={branchId} disabled={ownBranchId !== ''} onChange={(event) => setBranchId(event.target.value)}>
+            {ownBranchId === '' ? <option value="">All branches</option> : null}
+            {(branches.data?.branches ?? []).filter((branch) => ownBranchId === '' || branch.id === ownBranchId).map((branch) => (
               <option key={branch.id} value={branch.id}>
                 {branch.name}
               </option>

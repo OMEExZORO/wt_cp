@@ -262,8 +262,17 @@ describe('POST /auth/register', () => {
 })
 
 describe('password reset and email verification', () => {
+  it('does not claim a reset link was sent while mail is off', async () => {
+    const { app } = makeApp({ db: dbWithUser() })
+    const client = new Client(app)
+    const unknown = await client.post('/auth/password/forgot', { email: 'ghost@example.com' })
+    const known = await client.post('/auth/password/forgot', { email: 'jane@example.com' })
+    assert.match(unknown.body.data.message, /not switched on/)
+    assert.equal(known.body.data.message, unknown.body.data.message)
+  })
+
   it('answers password/forgot identically for unknown emails and sends nothing', async () => {
-    const { app, mailer, audit } = makeApp({ db: dbWithUser() })
+    const { app, mailer, audit } = makeApp({ db: dbWithUser(), env: { MAIL_DRIVER: 'smtp' } })
     const { status, body } = await new Client(app).post('/auth/password/forgot', { email: 'ghost@example.com' })
     assert.equal(status, 200)
     assert.equal(body.data.message, 'If an account exists for that email, we have sent a link to reset the password.')

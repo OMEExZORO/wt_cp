@@ -7,6 +7,7 @@ import { CookieConsent } from './components/consent/CookieConsent'
 import { PublicLayout } from './components/layout/PublicLayout'
 import { PageLoader } from './components/PageLoader'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { ScrollToTop } from './components/ScrollToTop'
 import { fetchMe, selectAuthStatus } from './features/auth/authSlice'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
@@ -64,6 +65,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
+      <ScrollToTop />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route element={<PublicLayout />}>

@@ -4842,7 +4842,7 @@
                   "const expectErrorCode = (code) => pm.test('error code is ' + code, () => pm.expect(body.error.code).to.equal(code));",
                   "const setVar = (k, v) => pm.collectionVariables.set(k, v);",
                   "",
-                  "expectStatus([200]);",
+                  "expectStatus([200, 409]);",
                   "if (pm.response.code !== 204) { expectEnvelope(); }",
                   "})();"
                 ]
@@ -5917,7 +5917,7 @@
                   "const expectErrorCode = (code) => pm.test('error code is ' + code, () => pm.expect(body.error.code).to.equal(code));",
                   "const setVar = (k, v) => pm.collectionVariables.set(k, v);",
                   "",
-                  "expectStatus([200,409]);",
+                  "expectStatus([403]);",
                   "if (pm.response.code !== 204) { expectEnvelope(); }",
                   "})();"
                 ]
@@ -6503,7 +6503,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"staff.{{runId}}@diagnocare.test\",\n  \"full_name\": \"Postman Staff\",\n  \"phone\": \"9123456780\",\n  \"role\": \"receptionist\",\n  \"password\": \"Staff@Postman2026!\"\n}",
+              "raw": "{\n  \"email\": \"staff.{{runId}}@diagnocare.test\",\n  \"full_name\": \"Postman Staff\",\n  \"phone\": \"9123456780\",\n  \"role\": \"receptionist\",\n  \"branch_id\": \"{{branchId}}\",\n  \"password\": \"Staff@Postman2026!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

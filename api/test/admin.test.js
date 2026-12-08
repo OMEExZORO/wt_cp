@@ -415,7 +415,7 @@ describe('user admin', () => {
   it('sends a reset link only to active accounts', async () => {
     const target = { id: OTHER, email: 'p@example.com', full_name: 'Pat Ient', is_active: true }
     const db = new FakeDb().on('SELECT * FROM users WHERE id', target)
-    const { app, mailer, audit: log } = makeApp({ db })
+    const { app, mailer, audit: log } = makeApp({ db, env: { MAIL_DRIVER: 'smtp' } })
     const response = await call(app, users.passwordReset, { method: 'POST', params: { id: OTHER } })
     assert.equal(response.decoded().data.message, 'A password reset link has been sent to the user.')
     assert.equal(db.ran('INSERT INTO password_resets').length, 1)

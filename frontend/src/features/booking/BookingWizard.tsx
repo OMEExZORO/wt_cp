@@ -17,6 +17,7 @@ import { branchSelected, checklistAnswered, draftReset, draftUpdated, scanSelect
 import { ChecklistStep } from './ChecklistStep'
 import { SlotPicker } from './SlotPicker'
 import { SuggestionBanner } from './SuggestionBanner'
+import { branchAddress } from '../../lib/contact'
 
 export const STEP_TITLES = ['Choose a branch', 'Choose a scan', 'Pick a date and time', 'Safety checklist', 'Review and confirm'] as const
 
@@ -315,7 +316,7 @@ export default function BookingWizard() {
             options={branchList.map((candidate) => ({
               value: candidate.id,
               label: candidate.name,
-              description: [candidate.address_line, candidate.area, candidate.city].filter(Boolean).join(', '),
+              description: branchAddress(candidate),
             }))}
           />
         ) : null}

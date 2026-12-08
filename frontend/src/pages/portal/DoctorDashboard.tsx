@@ -125,7 +125,7 @@ export default function DoctorDashboard() {
         description={
           target === null
             ? undefined
-            : `The patient (${target.patient_name}) and the referring doctor will be emailed straight away and must acknowledge the alert. If nobody acknowledges, reception is told to phone the patient.`
+            : `The patient (${target.patient_name}) and the referring doctor will see an alert when they sign in and must acknowledge it. Do not rely on an email reaching them: if it is urgent, phone the patient now. If nobody acknowledges, reception is told to phone the patient.`
         }
         confirmLabel="Flag as critical"
         danger

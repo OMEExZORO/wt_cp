@@ -37,7 +37,7 @@ export default function ForgotPasswordPage() {
         <FormAlert tone="success">{request.data.message}</FormAlert>
       ) : (
         <>
-          <p>Enter the email address you registered with and we will send you a link to choose a new password.</p>
+          <p>Enter the email address you registered with to reset your password.</p>
           {request.error !== null ? <FormAlert>{request.error.message}</FormAlert> : null}
           <form onSubmit={(event) => void handleSubmit(event)} noValidate>
             <TextField label="Email address" type="email" autoComplete="email" required {...form.field('email')} />

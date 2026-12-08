@@ -116,7 +116,7 @@ const run = async () => {
     return `user ${state.userId}`
   })
 
-  await step('booking is blocked until the email is verified', async () => {
+  await step('a booking with unknown scan and slot ids is rejected', async () => {
     const res = await patientClient.post('/appointments', { scan_type_id: '00000000-0000-4000-8000-000000000000', slot_id: '00000000-0000-4000-8000-000000000000', consent: true })
     expect([403, 422].includes(res.status) && res.json?.error, `expected 403/422 envelope, got ${res.status}`)
     return `HTTP ${res.status} ${res.json.error.code}`

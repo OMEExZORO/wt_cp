@@ -158,5 +158,9 @@ export const passwordReset = async (req, app) => {
     minutes,
   })
   await record(app, req, 'admin.user_password_reset_sent', 'user', id)
-  return message('A password reset link has been sent to the user.')
+  return message(
+    app.config.mail.driver === 'log'
+      ? 'Email is not switched on, so no link was sent. Use Edit to set a temporary password instead.'
+      : 'A password reset link has been sent to the user.',
+  )
 }
