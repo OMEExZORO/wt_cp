@@ -115,6 +115,7 @@ describe('POST /auth/login', () => {
       last_login_at: null,
       created_at: '2026-01-01T10:00:00+05:30',
       profile: { patient_id: 'p-1', date_of_birth: '1990-05-01', gender: 'female', city: 'Pune' },
+      verification_paused: true,
     })
     assert.ok(client.jar.has('dc_session'))
     assert.equal(client.jar.has('dc_remember'), false)

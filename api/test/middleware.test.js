@@ -60,6 +60,13 @@ describe('auth and verified middleware', () => {
     assert.equal((await requireAuth()(requestAs('patient'), next)).status, 200)
   })
 
+  it('skips the email check only while mail is not being delivered', async () => {
+    const withDriver = (driver) => verifiedEmail({ config: { mail: { driver } } })
+    assert.equal((await withDriver('log')(requestAs('patient', false), next)).status, 200)
+    await assert.rejects(withDriver('smtp')(requestAs('patient', false), next), { status: 403 })
+    await assert.rejects(withDriver('log')(requestAs(null), next), { status: 401 })
+  })
+
   it('requires a verified email', async () => {
     await assert.rejects(verifiedEmail()(requestAs('patient', false), next), {
       message: 'Please verify your email address to use this feature.',

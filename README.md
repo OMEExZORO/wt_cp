@@ -89,7 +89,7 @@ Stop the Node API first, since both use port 8000. The PHP API keeps sessions in
 
 | Suite | Command | Result at handover |
 |---|---|---|
-| Node API (`node:test`) | `npm run test:api` | 347 tests, all passing, no database needed |
+| Node API (`node:test`) | `npm run test:api` | 348 tests, all passing, no database needed |
 | Frontend (Vitest) | `npm run test:web` | 162 tests in 16 files, all passing |
 | Alerts worker | `npm run test:alerts` | 19 tests, all passing |
 | PHP reference (PHPUnit) | `npm run test:api:php` | 441 tests, 1008 assertions, no failures |

@@ -97,7 +97,7 @@ export function PortalLayout() {
         </nav>
         <main id="main" className="portal__main">
           <AlertBanners />
-          {!user.email_verified ? <VerifyEmailBanner /> : null}
+          {!user.email_verified && !user.verification_paused ? <VerifyEmailBanner /> : null}
           <ErrorBoundary>
             <Suspense fallback={<PageLoader />}>
               <Outlet />

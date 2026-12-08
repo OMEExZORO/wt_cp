@@ -137,7 +137,8 @@ export class AuthService {
       const referrer = await this.referrers.findByUserId(String(user.id))
       profile = referrer === null ? null : this.referrers.toPublic(referrer)
     }
-    return this.users.toPublic(user, profile)
+    const paused = this.config.mail.driver === 'log' && !user.email_verified_at
+    return { ...this.users.toPublic(user, profile), ...(paused ? { verification_paused: true } : {}) }
   }
 
   sessionStillValid(req, user) {

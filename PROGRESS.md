@@ -7,7 +7,7 @@ What was built, in the order it was built, and how each part was checked. All pa
 | Area | Result |
 |---|---|
 | Database | 23 migrations (001 to 024, 016 unused) creating 25 tables plus `schema_migrations`. Row level security on every table. Base seed: 4 branches, 56 scan types, checklist items, FAQs and site settings |
-| Node.js API (`api/`) | 101 routes in 22 modules. 347 tests |
+| Node.js API (`api/`) | 101 routes in 22 modules. 348 tests |
 | PHP reference API (`backend/`) | The same 101 routes. 441 PHPUnit tests, 1008 assertions. It does not include the handover changes listed below |
 | Alerts worker (`services/alerts/`) | Escalation, reminders, status page, rotating log, slot top-up. 19 tests |
 | Frontend (`frontend/`) | React 18 app with public site, patient, reception, doctor, referrer and admin portals. 162 Vitest tests in 16 files |

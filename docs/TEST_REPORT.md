@@ -2,7 +2,7 @@
 
 Sections 1 to 7 were recorded on 2026-10-09 (Windows 11, PHP 8.3.33, Node 24.18) against the PHP API. Section 8 covers the Node API, recorded on 2026-10-16 and 2026-10-17. The summary below was refreshed on the day of handover. The PHP backend was served by `php -S localhost:8021 -t backend/public` with `ALERT_ESCALATION_MINUTES=1`; alerts worker on port 4021 (`ALERTS_JOBS_ENABLED=false` so only the token-protected run endpoint triggers jobs). Database: the development Supabase project with the dev seed. All numbers below are from real runs.
 
-After the handover changes the counts are: Node API 347 tests, frontend 162 and alerts worker 19, all passing. The tables below record the earlier full run.
+After the handover changes the counts are: Node API 348 tests, frontend 162 and alerts worker 19, all passing. The tables below record the earlier full run.
 
 ## Summary
 

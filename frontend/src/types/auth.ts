@@ -30,6 +30,7 @@ export interface User {
   must_change_password?: boolean
   email_verified: boolean
   email_verified_at: string | null
+  verification_paused?: boolean
   last_login_at: string | null
   created_at: string | null
   profile: PatientProfile | ReferrerProfile | null
