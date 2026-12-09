@@ -31,6 +31,13 @@ function writeActivity(time: number): void {
   }
 }
 
+const historyIndex = (): number => {
+  const state = window.history.state as { idx?: number } | null
+  return typeof state?.idx === 'number' ? state.idx : 0
+}
+
+const staysSignedIn = (path: string): boolean => path.startsWith('/portal') || path.startsWith('/book')
+
 export function formatRemaining(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000))
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
@@ -45,6 +52,22 @@ export function SessionGuard() {
   const lastRefresh = useRef(Date.now())
   const lastCheck = useRef(0)
   const [remaining, setRemaining] = useState(IDLE_LIMIT_MS)
+  const knownIndex = useRef(historyIndex())
+  const [leaving, setLeaving] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (leaving === null) {
+      knownIndex.current = historyIndex()
+    }
+  }, [location.key, leaving])
+
+  const stayHere = useCallback(() => {
+    const back = knownIndex.current - historyIndex()
+    setLeaving(null)
+    if (back !== 0) {
+      window.history.go(back)
+    }
+  }, [])
 
   const expire = useCallback(() => {
     void authApi.logout().catch(() => undefined)
@@ -118,7 +141,12 @@ export function SessionGuard() {
       }
     }
     const onFocus = () => void verify()
-    const onHistory = () => void verify()
+    const onHistory = () => {
+      if (!staysSignedIn(window.location.pathname) && historyIndex() !== knownIndex.current) {
+        setLeaving(historyIndex())
+      }
+      void verify()
+    }
     const onStorage = (event: StorageEvent) => {
       if (event.key === HINT_KEY && event.newValue === null) {
         dispatch(sessionExpired())
@@ -162,6 +190,31 @@ export function SessionGuard() {
         <p className="session-timer" aria-hidden="true">
           Auto sign-out in {formatRemaining(remaining)}
         </p>
+      ) : null}
+      {leaving !== null && !warning ? (
+        <Dialog
+          title="Sign out?"
+          onClose={stayHere}
+          footer={
+            <>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => {
+                  setLeaving(null)
+                  expire()
+                }}
+              >
+                Sign out
+              </button>
+              <button type="button" className="btn btn--primary" onClick={stayHere}>
+                Stay signed in
+              </button>
+            </>
+          }
+        >
+          <p>You are leaving your portal. Going back or forward to a public page will end your session. Do you want to sign out?</p>
+        </Dialog>
       ) : null}
       {warning ? (
         <Dialog
