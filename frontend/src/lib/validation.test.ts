@@ -27,6 +27,10 @@ describe('validation rules mirror the server', () => {
     expect(fieldRules.fullName('Asha123', {})).not.toBeNull()
     expect(fieldRules.email('a.b@mail.example.co.in', {})).toBeNull()
     expect(fieldRules.email('user@localhost', {})).not.toBeNull()
+    expect(fieldRules.email('123@123.com', {})).not.toBeNull()
+    expect(fieldRules.email('abc@123.com', {})).not.toBeNull()
+    expect(fieldRules.email('12413604@vit.edu', {})).toBeNull()
+    expect(fieldRules.email('a@123.mail.com', {})).toBeNull()
   })
 
   it('enforces password strength and confirmation', () => {

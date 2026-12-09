@@ -61,7 +61,7 @@ Do not run `seed:dev` or `seed:demo` against production. The first admin account
 | `PORT`, `APP_ENV`, `APP_DEBUG`, `APP_TIMEZONE`, `APP_URL`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS`, `SESSION_SAMESITE`, `SESSION_SECURE`, `TRUST_PROXY`, `STORAGE_DRIVER`, `STORAGE_BUCKET`, `MAIL_DRIVER`, `ENCRYPTION_KEY_VERSION`, `ALERT_ESCALATION_MINUTES` | API | set in `render.yaml` |
 | `REMINDER_LEAD_HOURS`, `JOB_INTERVAL_SECONDS`, `ALERTS_JOBS_ENABLED`, `ALERT_ESCALATION_MINUTES` | alerts | set in `render.yaml` |
 
-Optional API variables with defaults: `SESSION_STORE` (`database`; `memory` for local runs), `SESSION_IDLE_MINUTES` (30), `SESSION_ABSOLUTE_HOURS` (12), `REMEMBER_DAYS` (30), `LOGIN_MAX_ATTEMPTS` (5), `LOGIN_LOCKOUT_MINUTES` (15), `MAX_BODY_BYTES`, `DB_POOL_MAX` (10), `LOG_PATH`.
+Optional API variables with defaults: `SESSION_STORE` (`database`; `memory` for local runs), `SESSION_IDLE_MINUTES` (15), `SESSION_ABSOLUTE_HOURS` (12), `REMEMBER_DAYS` (30), `LOGIN_MAX_ATTEMPTS` (5), `LOGIN_LOCKOUT_MINUTES` (15), `MAX_BODY_BYTES`, `DB_POOL_MAX` (10), `LOG_PATH`.
 
 `ALERT_ESCALATION_MINUTES` must have the same value on the API and the alert jobs, because the API sets `next_escalation_at` and the jobs read it.
 

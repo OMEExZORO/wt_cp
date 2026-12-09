@@ -5,7 +5,7 @@ export type FieldValidator = (value: FormValue, values: Record<string, FormValue
 export const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u
 export const PHONE_PATTERN = /^(?:\+91)?[6-9]\d{9}$/
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/
-export const EMAIL_DOMAIN_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i
+export const EMAIL_DOMAIN_PATTERN = /^(?=.{1,253}$)(?=(?:.*\.)?[^.]*[a-z][^.]*\.[a-z]{2,63}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i
 export const REGISTRATION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9/\-. ]{2,29}$/
 export const TOKEN_PATTERN = /^[a-f0-9]{64}$/
 export const PASSWORD_MIN = 10

@@ -4,7 +4,7 @@ import { clean, detectThreat } from './sanitizer.js'
 
 export const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M} .'\-]*$/u
 export const PHONE_PATTERN = /^(?:\+91)?[6-9]\d{9}$/
-export const EMAIL_DOMAIN_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i
+export const EMAIL_DOMAIN_PATTERN = /^(?=.{1,253}$)(?=(?:.*\.)?[^.]*[a-z][^.]*\.[a-z]{2,63}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 export const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/
 export const TOKEN_PATTERN = /^[a-f0-9]{64}$/

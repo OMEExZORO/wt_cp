@@ -61,7 +61,7 @@ export const buildConfig = (env = process.env) => {
     session: {
       name: 'dc_session',
       store: envString('SESSION_STORE', 'database', env),
-      idleMinutes: envInt('SESSION_IDLE_MINUTES', 30, env),
+      idleMinutes: envInt('SESSION_IDLE_MINUTES', 15, env),
       absoluteHours: envInt('SESSION_ABSOLUTE_HOURS', 12, env),
       secure,
       sameSite: ['Lax', 'Strict', 'None'].includes(sameSiteName) ? sameSiteName : 'Lax',

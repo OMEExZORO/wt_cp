@@ -8,6 +8,7 @@ import { PublicLayout } from './components/layout/PublicLayout'
 import { PageLoader } from './components/PageLoader'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { ScrollToTop } from './components/ScrollToTop'
+import { SessionGuard } from './components/SessionGuard'
 import { fetchMe, selectAuthStatus } from './features/auth/authSlice'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
@@ -66,6 +67,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <ScrollToTop />
+      <SessionGuard />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route element={<PublicLayout />}>

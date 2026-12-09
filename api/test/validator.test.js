@@ -27,6 +27,8 @@ describe('Validator', () => {
   it('reports required, format and length messages', () => {
     assert.deepEqual(failures({}, { email: 'required|email' }), { email: 'This field is required.' })
     assert.deepEqual(failures({ email: 'nope' }, { email: 'required|email' }), { email: 'Enter a valid email address.' })
+    assert.deepEqual(failures({ email: '123@123.com' }, { email: 'required|email' }), { email: 'Enter a valid email address.' })
+    assert.equal(validate({ email: '12413604@vit.edu' }, { email: 'required|email' }).email, '12413604@vit.edu')
     assert.deepEqual(failures({ phone: '12345' }, { phone: 'required|phone' }), { phone: 'Enter a valid 10 digit Indian mobile number.' })
     assert.deepEqual(failures({ name: 'A' }, { name: 'required|name|min:2' }), { name: 'Must be at least 2 characters.' })
     assert.deepEqual(failures({ name: '1abc' }, { name: 'required|name' }), { name: 'Use letters, spaces, apostrophes, dots and hyphens only.' })

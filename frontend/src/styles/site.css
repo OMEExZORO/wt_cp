@@ -1684,3 +1684,17 @@ p {
   display: inline-block;
   margin-right: var(--space-3);
 }
+
+.session-timer {
+  position: fixed;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  z-index: 20;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-size: var(--text-xs, 0.75rem);
+  pointer-events: none;
+}

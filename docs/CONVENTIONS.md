@@ -158,7 +158,7 @@ In the Node API, `app.js` hands every request to the kernel (`api/src/core/kerne
 2. `SecurityHeadersMiddleware`: CSP `default-src 'none'`, nosniff, `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy, `Cache-Control: no-store`, HSTS when `APP_ENV=production`.
 3. `HandleErrorsMiddleware`: any exception becomes the JSON error envelope, so CORS and security headers still apply.
 4. `MatchRouteMiddleware`: 404 / 405 before a session is started.
-5. `StartSessionMiddleware`: session cookie `dc_session`, HttpOnly, `SameSite` and `Secure` from `SESSION_SAMESITE` and `SESSION_SECURE`, idle timeout 30 min, absolute lifetime 12 h. The Node API stores sessions in the `http_sessions` table; PHP uses files in `backend/storage/sessions`.
+5. `StartSessionMiddleware`: session cookie `dc_session`, HttpOnly, `SameSite` and `Secure` from `SESSION_SAMESITE` and `SESSION_SECURE`, idle timeout 15 min, absolute lifetime 12 h. The Node API stores sessions in the `http_sessions` table; PHP uses files in `backend/storage/sessions`.
 6. `AuthenticateMiddleware`: loads the session user from the DB on every request; drops the session if the user is inactive, the role changed, or the password changed after login; otherwise tries the remember-me cookie.
 7. `CsrfMiddleware`: POST, PUT, PATCH and DELETE need header `X-CSRF-Token` equal to the token from `GET /api/v1/auth/csrf` (HMAC-SHA256 of a per-session seed with `CSRF_SECRET`).
 

@@ -44,7 +44,7 @@ Node sessions are rows in `http_sessions` (id, JSON data, expiry), so they survi
 Files: `api/src/core/session.js` (`DatabaseSessionStore`), `database/migrations/020_http_sessions.sql`. PHP uses file sessions in `backend/storage/sessions`.
 
 ### Idle timeout and absolute lifetime
-Sessions end after `SESSION_IDLE_MINUTES` (30) of inactivity and `SESSION_ABSOLUTE_HOURS` (12) overall. A request also invalidates the session if the user was deactivated, the role changed, or the password changed after login.
+Sessions end after `SESSION_IDLE_MINUTES` (15) of inactivity and `SESSION_ABSOLUTE_HOURS` (12) overall. A request also invalidates the session if the user was deactivated, the role changed, or the password changed after login.
 Files: `api/src/core/session.js`, `api/src/middleware/start-session.js`, `authenticate.js`, `api/src/services/auth-service.js` (`sessionStillValid`). PHP: `Session::enforceLifetime`, `StartSessionMiddleware`, `AuthenticateMiddleware`.
 
 ### Session regeneration

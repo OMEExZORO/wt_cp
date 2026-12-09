@@ -49,7 +49,7 @@ export default function LoginPage() {
     <section className="container auth-card" aria-labelledby="login-title">
       <h1 id="login-title">Sign in</h1>
       <p>Sign in to book scans, download reports and manage your appointments.</p>
-      {sessionExpired ? <FormAlert tone="info">Your session ended. Please sign in again.</FormAlert> : null}
+      {sessionExpired ? <FormAlert tone="info">You were signed out for your safety after a period of inactivity, or from another window. Please sign in again.</FormAlert> : null}
       {formError !== null ? <FormAlert>{formError}</FormAlert> : null}
       <form onSubmit={(event) => void handleSubmit(event)} noValidate>
         <TextField ref={emailRef} label="Email address" type="email" autoComplete="email" required {...form.field('email')} />
