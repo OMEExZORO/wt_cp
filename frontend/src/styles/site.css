@@ -876,7 +876,13 @@ p {
 
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
+}
+
+.field__input,
+.field input[type='file'] {
+  max-width: 100%;
 }
 
 .branch-card {
