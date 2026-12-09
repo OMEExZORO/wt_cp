@@ -1698,3 +1698,236 @@ p {
   font-size: var(--text-xs, 0.75rem);
   pointer-events: none;
 }
+
+.portal {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.portal__header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.portal__header-inner {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+
+.portal__brand {
+  margin-right: auto;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.portal__toggle {
+  color: #ffffff;
+  flex: none;
+}
+
+.portal__toggle:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.portal__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+.portal__user .btn--ghost {
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  min-height: 40px;
+  padding: 6px 16px;
+}
+
+.portal__user .btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.portal__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  flex: 1;
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-7);
+}
+
+.portal__main {
+  min-width: 0;
+}
+
+.portal__scrim {
+  position: fixed;
+  inset: 64px 0 0 0;
+  z-index: 44;
+  border: 0;
+  padding: 0;
+  background: rgba(18, 28, 66, 0.55);
+}
+
+.portal__nav {
+  position: fixed;
+  top: 64px;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  width: min(300px, 86vw);
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: var(--space-4);
+  overflow-y: auto;
+  background: var(--color-bg);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-102%);
+  visibility: hidden;
+  transition: transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.portal__nav--open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.2s ease;
+}
+
+.portal__nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.portal__nav a:hover {
+  background: var(--color-surface);
+}
+
+.portal__nav a.active {
+  background: var(--color-teal-tint);
+  color: var(--color-heading);
+  font-weight: 700;
+  box-shadow: inset 4px 0 0 var(--color-orange);
+}
+
+.portal__nav-who {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+.portal__nav-who span {
+  font-weight: 400;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.portal__nav-heading {
+  margin: var(--space-4) 0 var(--space-1);
+  padding: 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.portal__nav-signout {
+  margin-top: var(--space-4);
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-heading);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.portal__nav-signout:hover {
+  background: var(--color-surface);
+}
+
+@media (max-width: 599px) {
+  .portal__user-name,
+  .portal__user .badge,
+  .portal__user .btn--ghost {
+    display: none;
+  }
+
+  .portal__brand {
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 699px) {
+  .cookie-banner {
+    padding: var(--space-2);
+  }
+
+  .cookie-banner__card {
+    padding: var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .cookie-banner__title {
+    font-size: var(--text-sm);
+  }
+
+  .cookie-banner__text {
+    font-size: var(--text-xs);
+  }
+
+  .cookie-banner__actions {
+    flex-wrap: nowrap;
+  }
+
+  .cookie-banner__actions .btn {
+    flex: 1 1 0;
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: var(--text-xs);
+  }
+}
+
+@media (min-width: 900px) {
+  .portal__toggle,
+  .portal__scrim,
+  .portal__nav-who,
+  .portal__nav-signout {
+    display: none;
+  }
+
+  .portal__body {
+    grid-template-columns: 224px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .portal__nav {
+    position: sticky;
+    top: calc(var(--space-5) + 64px);
+    z-index: auto;
+    width: auto;
+    max-height: calc(100vh - 110px);
+    padding: 0;
+    box-shadow: none;
+    background: transparent;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+}

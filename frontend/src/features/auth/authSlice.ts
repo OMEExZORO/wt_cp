@@ -33,10 +33,33 @@ function toPayload(error: unknown): AuthErrorPayload {
   return { code: 'SERVER_ERROR', message: 'Something went wrong. Please try again.', fields: {} }
 }
 
+export const HISTORY_RETURN_KEY = 'dc_history_return'
+
+const returnedByHistory = (): boolean => {
+  try {
+    const flagged = window.sessionStorage.getItem(HISTORY_RETURN_KEY) === '1'
+    window.sessionStorage.removeItem(HISTORY_RETURN_KEY)
+    const entry = window.performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    return flagged || entry?.type === 'back_forward'
+  } catch {
+    return false
+  }
+}
+
 export const fetchMe = createAsyncThunk<User | null, void, { rejectValue: AuthErrorPayload }>(
   'auth/fetchMe',
   async (_, { rejectWithValue }) => {
+    const byHistory = returnedByHistory()
     if (!hasSessionHint()) {
+      return null
+    }
+    if (byHistory) {
+      try {
+        await authApi.logout()
+      } catch {
+        void 0
+      }
+      clearSessionHint()
       return null
     }
     try {

@@ -36,8 +36,10 @@ describe('admin route protection', () => {
     mockApi((path) => (path.startsWith('/admin/users') ? { status: 200, body: { users: [], pagination: { page: 1, per_page: 20, total: 0 } } } : undefined), makeUser('admin'))
     renderApp('/portal/admin/users')
     expect(await screen.findByRole('heading', { level: 1, name: 'Users' })).toBeInTheDocument()
-    const nav = screen.getByRole('navigation', { name: 'Admin sections' })
-    expect(within(nav).getAllByRole('link')).toHaveLength(ADMIN_PATHS.length)
+    const nav = screen.getByRole('navigation', { name: 'Portal' })
+    for (const label of ['Users', 'Branches', 'Slots', 'Audit log']) {
+      expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument()
+    }
     expect(await screen.findByText('No user records yet.')).toBeInTheDocument()
   })
 
